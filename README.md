@@ -58,4 +58,6 @@ All in `src/worker/index.ts`. Each validates its input and answers JSON; nothing
 - Replace `answer` in `/api/chat` with a model call grounded in the stored pack.
 - Swap `/api/login` and `/api/signup` for Sign in with Freebuff and move the library from localStorage to D1.
 
-Images were generated for this template; replace them with your own product art.
+The hero photo is "The Awakening Protocol" by itsiken on Unsplash, used under the
+Unsplash License (free to use). The other images were generated for this
+template; replace them with your own product art.
