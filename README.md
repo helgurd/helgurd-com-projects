@@ -5,6 +5,8 @@ app: a library of uploaded files, a tutor chat that cites page numbers,
 spaced-repetition flashcards and practice quizzes. No model is called; answers
 come from hand-written study packs, so it runs offline and costs nothing.
 
+Project page: <https://helgurd.github.io/helgurd-com-projects/> (served from `docs/`)
+
 ```sh
 bun install
 bun run dev        # http://localhost:5333
