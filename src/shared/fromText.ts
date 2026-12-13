@@ -17,6 +17,11 @@ const STOP = new Set(
     .filter(Boolean),
 )
 
+// Words that make a weak question on their own ("What is problem?").
+const GENERIC = new Set(
+  'problem detail result example reason way thing part point important different same question answer idea number value level step place time year day group section text table'.split(' '),
+)
+
 const SUBJECTS: [RegExp, string][] = [
   [/bio|cell|gene|dna|organ|ecolog|plant|photosynth/i, 'Biology'],
   [/chem|molecul|atom|acid|reaction|bond/i, 'Chemistry'],
@@ -60,6 +65,10 @@ function sentences(pages: string[]): Line[] {
       if (s.length < 45 || s.length > 380) continue
       if (words(s).filter((w) => !STOP.has(w)).length < 5) continue
       if (/^(page|figure|table|source|slide)\b/i.test(s)) continue
+      // Skip rows of numbers and rows of diagram labels.
+      const tokens = s.split(' ')
+      if (tokens.filter((t) => /\d/.test(t)).length / tokens.length > 0.15) continue
+      if (tokens.length > 8 && tokens.filter((t) => /^[A-Z]/.test(t)).length / tokens.length > 0.45) continue
       const key = s.toLowerCase()
       if (seen.has(key)) continue
       seen.add(key)
@@ -91,11 +100,22 @@ function score(line: Line, freq: Map<string, number>) {
 }
 
 /** "Photosynthesis is the process that…" → subject and meaning. */
-function definition(text: string) {
+function definition(text: string, freq: Map<string, number>) {
   const m = text.match(/^(.{3,90}?)\s(?:is|are|was|were|means|refers to|is called|are called|is defined as)\s(.{15,240})$/i)
   if (!m) return null
   const subject = flat(m[1]).replace(/^(the|a|an)\s+/i, '')
-  if (words(subject).length > 8 || /^(it|this|that|these|those|there|they)$/i.test(subject)) return null
+  // Only a short, clean noun phrase makes a good question. "Also, the
+  // advantages" or "Starting a tree just" do not.
+  if (/[,;:()]/.test(subject)) return null
+  if (/^(also|however|therefore|thus|but|and|so|then|this|these|those|it|there|they|we|you|when|while|if|because|since|although|in|on|at|for|as|after|before|once|both|each|here|now)\b/i.test(subject)) return null
+  const ws = words(subject)
+  if (ws.length === 0 || ws.length > 4) return null
+  if (ws.some((w) => w.endsWith('ing'))) return null
+  if (/^(just|only|also|still|often|always|very|not|instead|here|there|now|then|first|last|next|same|other|choice)\b/i.test(ws[ws.length - 1])) return null
+  if (ws.some((w) => GENERIC.has(w))) return null
+  if (/^(every|all|some|many|most|each|another|other|such|no|any|both)\b/i.test(subject)) return null
+  // A real term appears more than once in the material.
+  if (Math.max(...ws.map((w) => freq.get(w) ?? 0)) < 2) return null
   return { subject, meaning: flat(m[2]) }
 }
 
@@ -145,7 +165,7 @@ export function packFromText(source: { name: string; pages: string[] }): Pack | 
   }
 
   for (const line of ranked) {
-    const def = definition(line.text)
+    const def = definition(line.text, freq)
     if (def) push(`What is ${def.subject}?`, def.meaning, line.page)
     if (cards.length >= 8) break
   }
@@ -170,8 +190,17 @@ export function packFromText(source: { name: string; pages: string[] }): Pack | 
     // to sentences, a single term next to terms.
     const long = correct.length > 55
     const same = others.filter((o) => o !== correct && (long ? o.length > 45 : o.length <= 45))
-    const pool = same.length >= 3 ? same : others.filter((o) => o !== correct)
-    const wrong = pool.sort(() => rnd() - 0.5).slice(0, 3)
+    const pool = (same.length >= 3 ? same : others.filter((o) => o !== correct)).sort(() => rnd() - 0.5)
+    // Skip near-duplicates, so two options never say almost the same thing.
+    const seen = new Set([correct.slice(0, 30).toLowerCase()])
+    const wrong: string[] = []
+    for (const option of pool) {
+      if (wrong.length === 3) break
+      const key = option.slice(0, 30).toLowerCase()
+      if (seen.has(key)) continue
+      seen.add(key)
+      wrong.push(option)
+    }
     if (wrong.length < 2) return
     const options = [...wrong, correct].sort(() => rnd() - 0.5)
     quiz.push({
