@@ -573,13 +573,13 @@
         var rot = { x: 0, y: 0 }
 
         // Depth: stacked copies of the picture, so the head looks solid from the side.
-        var LAYERS = 16
-        var DEPTH = 28
+        var LAYERS = 20
+        var DEPTH = 40
         for (var i = LAYERS; i >= 1; i--) {
           var layer = document.createElement('div')
           layer.className = 'layer'
           layer.style.transform = 'translateZ(' + (-i * (DEPTH / LAYERS)).toFixed(2) + 'px)'
-          layer.style.filter = 'brightness(' + (1 - i * 0.035).toFixed(2) + ')'
+          layer.style.filter = 'brightness(' + (1 - i * 0.012).toFixed(2) + ')'
           head.insertBefore(layer, head.firstChild)
         }
 
