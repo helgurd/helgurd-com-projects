@@ -6,7 +6,7 @@ import { cx } from '../lib/cx'
 import { Rich } from './Rich'
 
 export function HelgurdAvatar({ size = 32 }: { size?: number }) {
-  return <img src={IMAGES.mascot} alt="" aria-hidden width={size} height={size} className="mascot-red round shrink-0 rounded-full border border-accent/30 object-cover" style={{ width: size, height: size }} />
+  return <img src={IMAGES.mascot} alt="" aria-hidden width={size} height={size} className="red-light round shrink-0 rounded-full border border-accent/30 object-cover" style={{ width: size, height: size }} />
 }
 
 export function ChatBubble({ from, children, text, cite, error, onRetry, compact }: { from: 'you' | 'helgurd'; text?: string; children?: ReactNode; cite?: string | null; error?: boolean; onRetry?: () => void; compact?: boolean }) {

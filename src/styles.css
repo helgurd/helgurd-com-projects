@@ -250,9 +250,9 @@
     animation: var(--animate-shimmer);
   }
 
-  /* The mascot picture is lit green; this turns the same light red, as the project page does. */
-  .mascot-red {
-    filter: hue-rotate(-110deg) saturate(1.1) contrast(1.02);
+  /* Every picture was lit green; this turns the same light red, as the project page does. */
+  .red-light {
+    filter: grayscale(1) sepia(1) saturate(4.5) hue-rotate(-32deg) brightness(0.92) contrast(1.02);
   }
 
   .text-gradient-accent {

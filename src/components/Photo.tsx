@@ -13,7 +13,7 @@ export function Photo({ className, alt, eager, ...rest }: ImgHTMLAttributes<HTML
       fetchPriority={eager ? 'high' : undefined}
       decoding="async"
       onLoad={() => setLoaded(true)}
-      className={cx('transition-opacity duration-700', loaded ? 'opacity-100' : 'opacity-0', className)}
+      className={cx('red-light transition-opacity duration-700', loaded ? 'opacity-100' : 'opacity-0', className)}
       {...rest}
     />
   )
