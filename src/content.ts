@@ -24,6 +24,7 @@ export const IMAGES = {
   about: asset('/images/about.webp'),
   cta: asset('/images/cta.webp'),
   mascot: asset('/images/mascot.webp'),
+  robot: asset('/images/hero-robot.webp'),
 }
 
 export const NAV = [

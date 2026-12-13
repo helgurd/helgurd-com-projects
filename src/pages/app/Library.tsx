@@ -5,16 +5,17 @@ import { Badge } from '../../components/Badge'
 import { Button, ButtonLink, IconButton } from '../../components/Button'
 import { EmptyState } from '../../components/EmptyState'
 import { FileIcon, KIND_LABEL } from '../../components/FileIcon'
+import { HeroHead } from '../../components/HeroHead'
 import { Modal } from '../../components/Modal'
 import { Notice } from '../../components/Notice'
 import { Segmented } from '../../components/Segmented'
 import { Skeleton } from '../../components/Skeleton'
 import { useToast } from '../../components/Toast'
 import { UploadDialog } from '../../components/UploadDialog'
+import { IMAGES } from '../../content'
 import { cardKey, docTitle, dueCount, packOf, streak, useAttempts, useCardStates, useDays, useDocs, useLibraryActions, useUser } from '../../lib/library'
 import type { Doc } from '../../lib/library'
 import { useLocation } from '../../lib/router'
-import { AppHeader } from './AppHeader'
 
 function greeting() {
   const h = new Date().getHours()
@@ -57,11 +58,26 @@ export function LibraryPage() {
 
   return (
     <>
-      <AppHeader title={`${greeting()}${user ? `, ${user.name.split(' ')[0]}` : ''}`} lede="Here is everything you are studying.">
-        <Button variant="paper" icon={<Upload className="size-4" />} onClick={() => setUpload(true)}>
-          Upload file
-        </Button>
-      </AppHeader>
+      {/* The same hero as the project page: title on the left, the head on the right. */}
+      <section className="relative overflow-hidden border-b border-line">
+        <div aria-hidden className="pointer-events-none absolute -right-24 -top-32 size-[460px] rounded-full bg-[radial-gradient(circle,rgb(255_70_45/0.3),transparent_70%)] blur-2xl" />
+        <div className="relative flex flex-wrap items-center justify-between gap-6 px-5 pb-6 pt-8 sm:px-8 lg:px-10 lg:pt-10">
+          <div className="min-w-0">
+            <p className="font-mono text-[11.5px] uppercase tracking-[0.16em] text-accent-text">A helgurd.com project</p>
+            <h1 className="mt-2 text-[clamp(28px,3vw,38px)] font-normal leading-tight tracking-[-0.045em]">{greeting()}{user ? `, ${user.name.split(' ')[0]}` : ''}</h1>
+            <p className="mt-1.5 text-[15px] text-muted">Here is everything you are studying.</p>
+            <div className="mt-5 flex flex-wrap gap-2">
+              <Button variant="paper" icon={<Upload className="size-4" />} onClick={() => setUpload(true)}>
+                Upload file
+              </Button>
+              <ButtonLink href="/app/chat" variant="tint">
+                Ask Helgurd
+              </ButtonLink>
+            </div>
+          </div>
+          <HeroHead src={IMAGES.robot} alt="Robot head. Drag to turn it." className="hidden w-[240px] shrink-0 lg:block" />
+        </div>
+      </section>
 
       <div className="grid gap-8 px-5 py-8 sm:px-8 lg:px-10">
         {welcome && <Notice tone="success">Your account is ready. We added three sample files so you can try everything straight away.</Notice>}
