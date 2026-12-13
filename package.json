@@ -9,7 +9,6 @@
     "dev": "vite --host 0.0.0.0",
     "build": "vite build && node scripts/postbuild.mjs",
     "build:pages": "vite build --config vite.pages.config.ts",
-    "build:root": "vite build --config vite.root.config.ts",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit"
   },
