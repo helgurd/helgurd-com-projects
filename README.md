@@ -9,8 +9,9 @@ the summary, flashcards, quiz and tutor answers from that file's own sentences (
 `src/shared/fromText.ts`). No model and no server are used, so it costs nothing and your file never leaves
 the page. Photos, old .doc files and PowerPoint files are refused with a clear message.
 
-Project page: <https://helgurd.github.io/helgurd-com-projects/> (served from `docs/`)
-Working app: <https://helgurd.github.io/helgurd-com-projects/app/> — the same app as plain files, so it runs
+Working app at the root: <https://helgurd.github.io/helgurd-com-projects/> (`bun run build:root`)
+Project page (the red one): <https://helgurd.github.io/helgurd-com-projects/project/> (`docs/project/index.html`)
+Second copy of the app: <https://helgurd.github.io/helgurd-com-projects/app/> (`bun run build:pages`) — the same app as plain files, so it runs
 on GitHub Pages with no server: `/api/*` is answered in the browser (`src/lib/localApi.ts`) and links use `#`
 routes. Rebuild it with `bun run build:pages` (output goes to `docs/app/`).
 

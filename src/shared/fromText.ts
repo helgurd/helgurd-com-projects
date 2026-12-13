@@ -100,7 +100,7 @@ function score(line: Line, freq: Map<string, number>) {
 }
 
 /** "Photosynthesis is the process that…" → subject and meaning. */
-function definition(text: string, freq: Map<string, number>) {
+function definition(text: string, freq: Map<string, number>, strict = true) {
   const m = text.match(/^(.{3,90}?)\s(?:is|are|was|were|means|refers to|is called|are called|is defined as)\s(.{15,240})$/i)
   if (!m) return null
   const subject = flat(m[1]).replace(/^(the|a|an)\s+/i, '')
@@ -114,8 +114,9 @@ function definition(text: string, freq: Map<string, number>) {
   if (/^(just|only|also|still|often|always|very|not|instead|here|there|now|then|first|last|next|same|other|choice)\b/i.test(ws[ws.length - 1])) return null
   if (ws.some((w) => GENERIC.has(w))) return null
   if (/^(every|all|some|many|most|each|another|other|such|no|any|both)\b/i.test(subject)) return null
-  // A real term appears more than once in the material.
-  if (Math.max(...ws.map((w) => freq.get(w) ?? 0)) < 2) return null
+  // A real term appears more than once in the material. Short notes often use
+  // each term once, so the second pass relaxes this rule.
+  if (strict && Math.max(...ws.map((w) => freq.get(w) ?? 0)) < 2) return null
   return { subject, meaning: flat(m[2]) }
 }
 
@@ -164,11 +165,20 @@ export function packFromText(source: { name: string; pages: string[] }): Pack | 
     cardPage.push(page)
   }
 
-  for (const line of ranked) {
-    const def = definition(line.text, freq)
-    if (def) push(`What is ${def.subject}?`, def.meaning, line.page)
-    if (cards.length >= 8) break
+  const defs: { subject: string; meaning: string; page: number }[] = []
+  const seenSubject = new Set<string>()
+  for (const strict of [true, false]) {
+    if (defs.length >= 8) break
+    for (const line of ranked) {
+      if (defs.length >= 8) break
+      const def = definition(line.text, freq, strict)
+      if (!def || seenSubject.has(def.subject.toLowerCase())) continue
+      seenSubject.add(def.subject.toLowerCase())
+      defs.push({ ...def, page: line.page })
+    }
+    if (defs.length >= 4) break
   }
+  for (const def of defs) push(`What is ${def.subject}?`, def.meaning, def.page)
   for (const line of ranked) {
     if (cards.length >= 10) break
     const c = cloze(line.text, freq)
