@@ -271,13 +271,33 @@
         gap: 12px;
         margin-top: 30px;
       }
+      /* The head sits on a 3D stage: a drag tilts it like a solid object. */
       .hero figure {
         margin: 0;
         position: relative;
+        perspective: 1100px;
+        touch-action: pan-y;
+        cursor: grab;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+      .hero figure:active {
+        cursor: grabbing;
+      }
+      .hero .head {
+        transform-style: preserve-3d;
+        transition: transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
+        will-change: transform;
+        filter: drop-shadow(0 26px 40px rgb(0 0 0 / 0.45));
+      }
+      .hero .head.dragging {
+        transition: none;
       }
       .hero figure img {
         width: 100%;
         height: auto;
+        pointer-events: none;
+        -webkit-user-drag: none;
       }
       @media (max-width: 860px) {
         .hero-inner {
@@ -446,13 +466,16 @@
               <a class="btn btn-tint" href="https://helgurd.com">helgurd.com</a>
             </div>
           </div>
-          <figure>
-            <img
-              src="images/hero-robot.webp"
-              width="900"
-              height="858"
-              alt="A futuristic robot head with glowing red lights, lit by its own cables"
-            />
+          <figure aria-label="Robot head. Drag to turn it.">
+            <div class="head">
+              <img
+                src="images/hero-robot.webp"
+                width="900"
+                height="858"
+                alt="A futuristic robot head with glowing red lights, lit by its own cables"
+                draggable="false"
+              />
+            </div>
           </figure>
         </div>
       </section>
@@ -527,5 +550,56 @@
         <p><a href="https://github.com/helgurd/helgurd-com-projects">github.com/helgurd/helgurd-com-projects</a></p>
       </div>
     </footer>
+    <script>
+      // The head is a flat picture on a 3D stage, so a drag turns it like a solid object.
+      // Double-click puts it back to the front. Vertical page scroll still works on touch.
+      (function () {
+        var stage = document.querySelector('.hero figure')
+        var head = document.querySelector('.hero .head')
+        if (!stage || !head) return
+
+        var LIMIT_X = 26
+        var LIMIT_Y = 45
+        var start = null
+        var rot = { x: 0, y: 0 }
+
+        function clamp(value, min, max) {
+          return Math.min(max, Math.max(min, value))
+        }
+
+        function draw() {
+          head.style.transform = 'rotateX(' + rot.x.toFixed(2) + 'deg) rotateY(' + rot.y.toFixed(2) + 'deg)'
+        }
+
+        stage.addEventListener('pointerdown', function (event) {
+          if (event.pointerType === 'mouse' && event.button !== 0) return
+          start = { x: event.clientX, y: event.clientY, rx: rot.x, ry: rot.y }
+          head.classList.add('dragging')
+          if (stage.setPointerCapture) stage.setPointerCapture(event.pointerId)
+        })
+
+        stage.addEventListener('pointermove', function (event) {
+          if (!start) return
+          rot.y = clamp(start.ry + (event.clientX - start.x) * 0.45, -LIMIT_Y, LIMIT_Y)
+          rot.x = clamp(start.rx - (event.clientY - start.y) * 0.35, -LIMIT_X, LIMIT_X)
+          draw()
+        })
+
+        function release(event) {
+          if (!start) return
+          start = null
+          head.classList.remove('dragging')
+          if (stage.hasPointerCapture && stage.hasPointerCapture(event.pointerId)) stage.releasePointerCapture(event.pointerId)
+        }
+
+        stage.addEventListener('pointerup', release)
+        stage.addEventListener('pointercancel', release)
+
+        stage.addEventListener('dblclick', function () {
+          rot = { x: 0, y: 0 }
+          draw()
+        })
+      })()
+    </script>
   </body>
 </html>
