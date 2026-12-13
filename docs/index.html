@@ -276,6 +276,7 @@
         margin: 0;
         position: relative;
         perspective: 1100px;
+        filter: drop-shadow(0 26px 40px rgb(0 0 0 / 0.45));
         touch-action: pan-y;
         cursor: grab;
         user-select: none;
@@ -285,13 +286,22 @@
         cursor: grabbing;
       }
       .hero .head {
+        position: relative;
         transform-style: preserve-3d;
         transition: transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
         will-change: transform;
-        filter: drop-shadow(0 26px 40px rgb(0 0 0 / 0.45));
       }
       .hero .head.dragging {
         transition: none;
+      }
+      /* Copies of the head sit behind it, so the shape has thickness when it turns. */
+      .hero .head .layer {
+        position: absolute;
+        inset: 0;
+        background-image: url('images/hero-robot.webp');
+        background-size: 100% 100%;
+        background-repeat: no-repeat;
+        pointer-events: none;
       }
       .hero figure img {
         width: 100%;
@@ -559,9 +569,19 @@
         if (!stage || !head) return
 
         var LIMIT_X = 18
-        var LIMIT_Y = 28
         var start = null
         var rot = { x: 0, y: 0 }
+
+        // Depth: stacked copies of the picture, so the head looks solid from the side.
+        var LAYERS = 16
+        var DEPTH = 28
+        for (var i = LAYERS; i >= 1; i--) {
+          var layer = document.createElement('div')
+          layer.className = 'layer'
+          layer.style.transform = 'translateZ(' + (-i * (DEPTH / LAYERS)).toFixed(2) + 'px)'
+          layer.style.filter = 'brightness(' + (1 - i * 0.035).toFixed(2) + ')'
+          head.insertBefore(layer, head.firstChild)
+        }
 
         function clamp(value, min, max) {
           return Math.min(max, Math.max(min, value))
@@ -580,7 +600,7 @@
 
         stage.addEventListener('pointermove', function (event) {
           if (!start) return
-          rot.y = clamp(start.ry + (event.clientX - start.x) * 0.32, -LIMIT_Y, LIMIT_Y)
+          rot.y = start.ry + (event.clientX - start.x) * 0.6
           rot.x = clamp(start.rx - (event.clientY - start.y) * 0.26, -LIMIT_X, LIMIT_X)
           draw()
         })
