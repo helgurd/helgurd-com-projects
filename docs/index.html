@@ -558,8 +558,8 @@
         var head = document.querySelector('.hero .head')
         if (!stage || !head) return
 
-        var LIMIT_X = 26
-        var LIMIT_Y = 45
+        var LIMIT_X = 18
+        var LIMIT_Y = 28
         var start = null
         var rot = { x: 0, y: 0 }
 
@@ -580,8 +580,8 @@
 
         stage.addEventListener('pointermove', function (event) {
           if (!start) return
-          rot.y = clamp(start.ry + (event.clientX - start.x) * 0.45, -LIMIT_Y, LIMIT_Y)
-          rot.x = clamp(start.rx - (event.clientY - start.y) * 0.35, -LIMIT_X, LIMIT_X)
+          rot.y = clamp(start.ry + (event.clientX - start.x) * 0.32, -LIMIT_Y, LIMIT_Y)
+          rot.x = clamp(start.rx - (event.clientY - start.y) * 0.26, -LIMIT_X, LIMIT_X)
           draw()
         })
 
