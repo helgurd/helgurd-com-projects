@@ -6,6 +6,9 @@ spaced-repetition flashcards and practice quizzes. No model is called; answers
 come from hand-written study packs, so it runs offline and costs nothing.
 
 Project page: <https://helgurd.github.io/helgurd-com-projects/> (served from `docs/`)
+Working app: <https://helgurd.github.io/helgurd-com-projects/app/> — the same app as plain files, so it runs
+on GitHub Pages with no server: `/api/*` is answered in the browser (`src/lib/localApi.ts`) and links use `#`
+routes. Rebuild it with `bun run build:pages` (output goes to `docs/app/`).
 
 ```sh
 bun install

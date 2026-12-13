@@ -1,8 +1,20 @@
+import { localPost } from './localApi'
+
+/*
+  Static builds (GitHub Pages) have no Worker behind them, so the same routes
+  are answered in the browser by src/lib/localApi.ts.
+*/
+const STATIC = import.meta.env.VITE_STATIC === '1'
+
 /** POST JSON to a Worker route. Resolves `{ ok, data }` and never throws. */
 export async function postJson<T = Record<string, unknown>>(
   url: string,
   payload: unknown,
 ): Promise<{ ok: true; data: T } | { ok: false; error: string; errors?: Record<string, string> }> {
+  if (STATIC) {
+    const local = localPost(url, payload)
+    if (local) return local as { ok: true; data: T } | { ok: false; error: string; errors?: Record<string, string> }
+  }
   try {
     const res = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload) })
     const data = (await res.json().catch(() => ({}))) as T & { error?: string; errors?: Record<string, string> }

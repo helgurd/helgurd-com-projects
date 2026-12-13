@@ -11,6 +11,13 @@ import type { AnchorHTMLAttributes, MouseEvent } from 'react'
 
 const EVENT = 'helgurd:navigate'
 
+/*
+  Static hosting (GitHub Pages) has no rewrite rule for deep links, so the
+  static build keeps the page in the address bar after a `#`:
+  /app/#/app/flashcards?doc=123. Set VITE_HASH_ROUTER=1 for that build.
+*/
+const HASH = import.meta.env.VITE_HASH_ROUTER === '1'
+
 export type Location = { path: string; hash: string; search: string }
 
 function normalise(path: string) {
@@ -18,9 +25,23 @@ function normalise(path: string) {
   return p === '' ? '/' : p
 }
 
+function readHash(): Location {
+  const raw = window.location.hash.replace(/^#/, '')
+  if (!raw) return { path: '/', hash: '', search: '' }
+  const at = raw.indexOf('?')
+  const path = at >= 0 ? raw.slice(0, at) : raw
+  const search = at >= 0 ? raw.slice(at) : ''
+  return { path: normalise(path || '/'), hash: '', search }
+}
+
+/** The address to put in a link: `#/app` on static hosting. */
+export const linkHref = (href: string) => (HASH && href.startsWith('/') ? '#' + href : href)
+
 let cached: Location | null = null
 function snapshot(): Location {
-  const next = { path: normalise(window.location.pathname), hash: window.location.hash, search: window.location.search }
+  const next = HASH
+    ? readHash()
+    : { path: normalise(window.location.pathname), hash: window.location.hash, search: window.location.search }
   if (!cached || cached.path !== next.path || cached.hash !== next.hash || cached.search !== next.search) cached = next
   return cached
 }
@@ -39,6 +60,17 @@ export function useLocation(): Location {
 }
 
 export function navigate(to: string, { replace = false }: { replace?: boolean } = {}) {
+  if (HASH) {
+    const target = '#' + (to.startsWith('/') ? to : '/' + to)
+    if (window.location.hash === target) {
+      window.dispatchEvent(new CustomEvent(EVENT, { detail: { scroll: true } }))
+      scrollToHash('', true)
+      return
+    }
+    window.history[replace ? 'replaceState' : 'pushState']({}, '', window.location.pathname + window.location.search + target)
+    window.dispatchEvent(new Event(EVENT))
+    return
+  }
   const url = new URL(to, window.location.href)
   const same = url.pathname === window.location.pathname && url.search === window.location.search
   if (same && url.hash === window.location.hash) {
@@ -93,5 +125,5 @@ export const Link = forwardRef<HTMLAnchorElement, LinkProps>(function Link({ hre
     e.preventDefault()
     navigate(href.startsWith('#') ? window.location.pathname + href : href)
   }
-  return <a ref={ref} href={href} target={target} onClick={handle} {...rest} />
+  return <a ref={ref} href={linkHref(href)} target={target} onClick={handle} {...rest} />
 })
