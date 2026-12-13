@@ -27,22 +27,22 @@ import { TypingDots } from '../components/TypingDots'
 import { FAQ, PLANS } from '../content'
 
 const COLORS = [
-  { name: 'bg', hex: '#050906', use: 'Page background' },
-  { name: 'night', hex: '#07100A', use: 'Alternate band, app sidebar' },
-  { name: 'panel', hex: '#0C150F', use: 'Cards, dialogs' },
-  { name: 'panel-2', hex: '#111D15', use: 'Raised panel' },
-  { name: 'raised', hex: '#17251B', use: 'Highest surface' },
-  { name: 'fg', hex: '#EEF4EE', use: 'Primary text' },
-  { name: 'soft', hex: '#CFDBD1', use: 'Body text' },
-  { name: 'muted', hex: '#9FB0A3', use: 'Secondary text' },
-  { name: 'faint', hex: '#7F9184', use: 'Hints, placeholders' },
-  { name: 'leaf', hex: '#7EE068', use: 'Accent fill, focus ring' },
-  { name: 'leaf-text', hex: '#8DEB77', use: 'Accent text' },
-  { name: 'leaf-deep', hex: '#1F5A2A', use: 'Accent gradients' },
-  { name: 'glow', hex: '#2FC24C', use: 'Ambient light' },
+  { name: 'bg', hex: '#150404', use: 'Page background' },
+  { name: 'night', hex: '#1B0606', use: 'Alternate band, app sidebar' },
+  { name: 'panel', hex: '#200808', use: 'Cards, dialogs' },
+  { name: 'panel-2', hex: '#271010', use: 'Raised panel' },
+  { name: 'raised', hex: '#301616', use: 'Highest surface' },
+  { name: 'fg', hex: '#FDEEEE', use: 'Primary text' },
+  { name: 'soft', hex: '#F0D2CF', use: 'Body text' },
+  { name: 'muted', hex: '#CBA7A4', use: 'Secondary text' },
+  { name: 'faint', hex: '#A5827F', use: 'Hints, placeholders' },
+  { name: 'accent', hex: '#FF5745', use: 'Accent fill, focus ring' },
+  { name: 'accent-text', hex: '#FF8F7E', use: 'Accent text' },
+  { name: 'accent-deep', hex: '#5C1510', use: 'Accent gradients' },
+  { name: 'glow', hex: '#FF5745', use: 'Ambient light' },
   { name: 'paper', hex: '#F5F7F3', use: 'Primary button' },
-  { name: 'ink', hex: '#08100A', use: 'Text on light fills' },
-  { name: 'danger', hex: '#FF7A6B', use: 'Errors, destructive' },
+  { name: 'ink', hex: '#180606', use: 'Text on light fills' },
+  { name: 'danger', hex: '#FF2D55', use: 'Errors, destructive' },
   { name: 'amber', hex: '#F3C15A', use: 'Due, streaks' },
 ]
 
@@ -54,7 +54,7 @@ const TYPE = [
   { name: 'Body large', cls: 'text-[17px] leading-relaxed text-soft', spec: '17 / 1.6, 400' },
   { name: 'Body', cls: 'text-[15px] leading-relaxed text-soft', spec: '15 / 1.6, 400' },
   { name: 'Small', cls: 'text-[13px] text-muted', spec: '13, 400' },
-  { name: 'Mono', cls: 'font-mono text-[13px] text-leaf-text', spec: 'JetBrains Mono 13' },
+  { name: 'Mono', cls: 'font-mono text-[13px] text-accent-text', spec: 'JetBrains Mono 13' },
 ]
 
 const SPACE = [4, 8, 12, 16, 20, 24, 32, 48, 64, 96, 144]
@@ -72,7 +72,7 @@ const MOTION = [
   { name: 'glow', anim: 'animate-glow', spec: '7s loop, hero light' },
   { name: 'typing', anim: 'animate-typing', spec: '1.2s loop, thinking dots' },
 ]
-const VARIANTS: Variant[] = ['paper', 'leaf', 'tint', 'glass', 'ghost', 'danger']
+const VARIANTS: Variant[] = ['paper', 'accent', 'tint', 'glass', 'ghost', 'danger']
 const STATES: { label: string; force?: Force; disabled?: boolean; loading?: boolean }[] = [
   { label: 'Default' },
   { label: 'Hover', force: 'hover' },
@@ -140,7 +140,7 @@ export function Styleguide() {
             </div>
           ))}
           <p className="text-[56px] leading-none tracking-[-0.06em]">
-            <span className="text-gradient-leaf">Leaf gradient</span> for display accents
+            <span className="text-gradient-accent">Leaf gradient</span> for display accents
           </p>
         </div>
       </Block>
@@ -149,7 +149,7 @@ export function Styleguide() {
         <div className="flex flex-wrap items-end gap-4">
           {SPACE.map((s) => (
             <div key={s} className="grid justify-items-center gap-2">
-              <div className="rounded-md bg-leaf/70" style={{ width: s, height: s }} />
+              <div className="rounded-md bg-accent/70" style={{ width: s, height: s }} />
               <span className="font-mono text-[12px] text-muted">{s}</span>
             </div>
           ))}
@@ -190,7 +190,7 @@ export function Styleguide() {
         <div className="grid gap-4 sm:grid-cols-5" key={replay}>
           {MOTION.map((m) => (
             <div key={m.name} className="panel grid justify-items-center gap-3 rounded-[22px] p-5 text-center">
-              <div className={`round size-12 rounded-full bg-leaf ${m.anim}`} />
+              <div className={`round size-12 rounded-full bg-accent ${m.anim}`} />
               <p className="text-[14px] font-medium">{m.name}</p>
               <p className="text-[12px] text-muted">{m.spec}</p>
             </div>
@@ -242,7 +242,7 @@ export function Styleguide() {
           <IconButton label="Add">
             <Plus className="size-4" />
           </IconButton>
-          <IconButton label="Add (leaf)" variant="leaf">
+          <IconButton label="Add (accent)" variant="accent">
             <Plus className="size-4" />
           </IconButton>
           <IconButton label="Add (small)" size="sm" force="hover">
@@ -292,7 +292,7 @@ export function Styleguide() {
         </div>
         <div className="mt-6 flex flex-wrap items-center gap-3">
           <Badge>Neutral</Badge>
-          <Badge tone="leaf">Leaf</Badge>
+          <Badge tone="accent">Leaf</Badge>
           <Badge tone="amber">3 cards due</Badge>
           <Badge tone="danger">Danger</Badge>
           <Kbd>Space</Kbd>

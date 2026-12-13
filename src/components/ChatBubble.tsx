@@ -6,7 +6,7 @@ import { cx } from '../lib/cx'
 import { Rich } from './Rich'
 
 export function HelgurdAvatar({ size = 32 }: { size?: number }) {
-  return <img src={IMAGES.mascot} alt="" aria-hidden width={size} height={size} className="round shrink-0 rounded-full border border-leaf/30 object-cover" style={{ width: size, height: size }} />
+  return <img src={IMAGES.mascot} alt="" aria-hidden width={size} height={size} className="mascot-red round shrink-0 rounded-full border border-accent/30 object-cover" style={{ width: size, height: size }} />
 }
 
 export function ChatBubble({ from, children, text, cite, error, onRetry, compact }: { from: 'you' | 'helgurd'; text?: string; children?: ReactNode; cite?: string | null; error?: boolean; onRetry?: () => void; compact?: boolean }) {
@@ -24,7 +24,7 @@ export function ChatBubble({ from, children, text, cite, error, onRetry, compact
       >
         {text !== undefined ? <Rich text={text} /> : children}
         {cite && (
-          <span className="mt-2 flex items-center gap-1.5 text-[12.5px] text-leaf-text">
+          <span className="mt-2 flex items-center gap-1.5 text-[12.5px] text-accent-text">
             <BookOpen aria-hidden className="size-3.5" />
             Source: {cite}
           </span>

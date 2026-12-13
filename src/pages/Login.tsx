@@ -44,7 +44,7 @@ export function Login() {
       footer={
         <>
           New to Helgurd?{' '}
-          <Link href="/signup" className="inline-flex min-h-10 items-center text-leaf-text underline underline-offset-4">
+          <Link href="/signup" className="inline-flex min-h-10 items-center text-accent-text underline underline-offset-4">
             Create an account
           </Link>
         </>

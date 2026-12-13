@@ -75,7 +75,7 @@ export function LibraryPage() {
           ].map((s) => (
             <div key={s.label} className="panel rounded-[22px] p-5">
               <dt className="flex items-center gap-2 text-[13.5px] text-muted">
-                <s.icon aria-hidden className="size-4 text-leaf-text" /> {s.label}
+                <s.icon aria-hidden className="size-4 text-accent-text" /> {s.label}
               </dt>
               <dd className="mt-3 text-[30px] font-normal leading-none tracking-[-0.04em]">{s.value}</dd>
             </div>
@@ -156,8 +156,8 @@ export function LibraryPage() {
                   </p>
                   <div className="mt-4 flex flex-wrap gap-2">
                     <Badge>{p.subject}</Badge>
-                    <Badge tone={dueHere ? 'amber' : 'leaf'}>{dueHere ? `${dueHere} cards due` : 'All cards reviewed'}</Badge>
-                    {best >= 0 && <Badge tone="leaf">Best quiz {best}%</Badge>}
+                    <Badge tone={dueHere ? 'amber' : 'accent'}>{dueHere ? `${dueHere} cards due` : 'All cards reviewed'}</Badge>
+                    {best >= 0 && <Badge tone="accent">Best quiz {best}%</Badge>}
                   </div>
                   <div className="mt-6 grid grid-cols-3 gap-2 pt-1">
                     <ButtonLink href={`/app/chat?doc=${d.id}`} variant="tint" size="sm" className="h-10 px-2" icon={<MessageSquareText className="size-4" />}>

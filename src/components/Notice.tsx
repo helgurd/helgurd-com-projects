@@ -4,7 +4,7 @@ import { CircleAlert, CircleCheck, Info } from 'lucide-react'
 import { cx } from '../lib/cx'
 
 const STYLES = {
-  success: { cls: 'border-leaf/30 bg-leaf-soft text-leaf-text', Icon: CircleCheck },
+  success: { cls: 'border-accent/30 bg-accent-soft text-accent-text', Icon: CircleCheck },
   error: { cls: 'border-danger/30 bg-danger-soft text-danger', Icon: CircleAlert },
   info: { cls: 'border-line-strong bg-white/5 text-soft', Icon: Info },
 }

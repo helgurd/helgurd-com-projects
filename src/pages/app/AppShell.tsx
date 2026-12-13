@@ -46,9 +46,9 @@ export function AppShell({ children }: { children: ReactNode }) {
                 key={n.href}
                 href={withDoc(n.href)}
                 aria-current={on ? 'page' : undefined}
-                className={cx('flex h-11 items-center gap-3 rounded-2xl px-3.5 text-[14.5px] transition-colors', on ? 'bg-leaf-soft text-fg' : 'text-soft hover:bg-white/5 hover:text-fg')}
+                className={cx('flex h-11 items-center gap-3 rounded-2xl px-3.5 text-[14.5px] transition-colors', on ? 'bg-accent-soft text-fg' : 'text-soft hover:bg-white/5 hover:text-fg')}
               >
-                <n.icon aria-hidden className={cx('size-4.5', on && 'text-leaf-text')} />
+                <n.icon aria-hidden className={cx('size-4.5', on && 'text-accent-text')} />
                 {n.label}
               </Link>
             )
@@ -87,7 +87,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         {APP_NAV.map((n) => {
           const on = path === n.href
           return (
-            <Link key={n.href} href={withDoc(n.href)} aria-current={on ? 'page' : undefined} className={cx('flex min-h-12 flex-col items-center justify-center gap-1 rounded-2xl text-[12px]', on ? 'text-leaf-text' : 'text-muted')}>
+            <Link key={n.href} href={withDoc(n.href)} aria-current={on ? 'page' : undefined} className={cx('flex min-h-12 flex-col items-center justify-center gap-1 rounded-2xl text-[12px]', on ? 'text-accent-text' : 'text-muted')}>
               <n.icon aria-hidden className="size-5" />
               {n.label}
             </Link>
@@ -134,7 +134,7 @@ function AccountDialog({ open, onClose, signedIn, onSignOut, onReset }: { open: 
             Sign out
           </Button>
         ) : (
-          <ButtonLink href="/signup" variant="leaf" size="lg" onClick={onClose}>
+          <ButtonLink href="/signup" variant="accent" size="lg" onClick={onClose}>
             Create a free account
           </ButtonLink>
         )}

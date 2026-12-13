@@ -40,7 +40,7 @@ export function Pricing() {
                     </th>
                     {row.values.map((v, i) => (
                       <td key={i} className="px-6 py-4">
-                        {v === true ? <Check aria-label="Included" className="size-4.5 text-leaf-text" /> : v === false ? <Minus aria-label="Not included" className="size-4.5 text-faint" /> : <span className="text-fg">{v}</span>}
+                        {v === true ? <Check aria-label="Included" className="size-4.5 text-accent-text" /> : v === false ? <Minus aria-label="Not included" className="size-4.5 text-faint" /> : <span className="text-fg">{v}</span>}
                       </td>
                     ))}
                   </tr>

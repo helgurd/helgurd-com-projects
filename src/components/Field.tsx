@@ -73,7 +73,7 @@ export function Checkbox({ label, error, className, id: given, ...rest }: { labe
           <input
             id={id}
             type="checkbox"
-            className="peer absolute inset-0 cursor-pointer appearance-none rounded-[7px] border border-line-strong bg-white/4 transition-colors checked:border-leaf checked:bg-leaf focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-leaf aria-[invalid=true]:border-danger"
+            className="peer absolute inset-0 cursor-pointer appearance-none rounded-[7px] border border-line-strong bg-white/4 transition-colors checked:border-accent checked:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent aria-[invalid=true]:border-danger"
             aria-invalid={error ? true : undefined}
             aria-describedby={error ? `${id}-msg` : undefined}
             {...rest}

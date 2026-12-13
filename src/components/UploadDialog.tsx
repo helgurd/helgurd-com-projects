@@ -102,7 +102,7 @@ export function UploadDialog({ open, onClose }: { open: boolean; onClose: () => 
           <ul className="grid gap-2.5 text-[14px]">
             {STEPS.map((s, i) => (
               <li key={s} className={cx('flex items-center gap-2.5', i <= state.step ? 'text-fg' : 'text-faint')}>
-                <span className={cx('round size-2 rounded-full', i < state.step ? 'bg-leaf' : i === state.step ? 'animate-pulse bg-leaf-text' : 'bg-white/15')} />
+                <span className={cx('round size-2 rounded-full', i < state.step ? 'bg-accent' : i === state.step ? 'animate-pulse bg-accent-text' : 'bg-white/15')} />
                 {s}
               </li>
             ))}
@@ -120,11 +120,11 @@ export function UploadDialog({ open, onClose }: { open: boolean; onClose: () => 
             onDragLeave={() => setDrag(false)}
             onDrop={onDrop}
             className={cx(
-              'grid cursor-pointer place-items-center gap-3 rounded-[24px] border border-dashed px-6 py-10 text-center transition-colors focus-within:border-leaf',
-              drag ? 'border-leaf bg-leaf-soft' : 'border-line-strong bg-white/3 hover:border-leaf/50 hover:bg-white/5',
+              'grid cursor-pointer place-items-center gap-3 rounded-[24px] border border-dashed px-6 py-10 text-center transition-colors focus-within:border-accent',
+              drag ? 'border-accent bg-accent-soft' : 'border-line-strong bg-white/3 hover:border-accent/50 hover:bg-white/5',
             )}
           >
-            <span className="grid size-14 place-items-center rounded-2xl bg-leaf-soft text-leaf-text">
+            <span className="grid size-14 place-items-center rounded-2xl bg-accent-soft text-accent-text">
               <CloudUpload aria-hidden className="size-6" />
             </span>
             <span className="text-[16px] font-medium">Drop a file here, or choose one</span>
@@ -153,7 +153,7 @@ export function UploadDialog({ open, onClose }: { open: boolean; onClose: () => 
                   key={s.name}
                   type="button"
                   onClick={() => sample(s.name, s.size)}
-                  className="flex min-h-12 items-center gap-2.5 rounded-2xl border border-line bg-white/4 px-3 py-2 text-left text-[13.5px] text-soft transition-colors hover:border-leaf/40 hover:text-fg"
+                  className="flex min-h-12 items-center gap-2.5 rounded-2xl border border-line bg-white/4 px-3 py-2 text-left text-[13.5px] text-soft transition-colors hover:border-accent/40 hover:text-fg"
                 >
                   <FileIcon kind={s.name.endsWith('.pdf') ? 'pdf' : 'ppt'} size="sm" />
                   <span className="truncate">{s.name}</span>
@@ -172,8 +172,8 @@ function DonePanel({ doc, summarised, go }: { doc: Doc; summarised: boolean; go:
   return (
     <div className="grid gap-5">
       {summarised && <Notice tone="info">This file is large, so Helgurd read the first pages and saved a summary. The full file stayed on your device.</Notice>}
-      <div className="flex items-start gap-3 rounded-2xl border border-leaf/25 bg-leaf-soft p-4">
-        <FileCheck2 aria-hidden className="mt-0.5 size-5 shrink-0 text-leaf-text" />
+      <div className="flex items-start gap-3 rounded-2xl border border-accent/25 bg-accent-soft p-4">
+        <FileCheck2 aria-hidden className="mt-0.5 size-5 shrink-0 text-accent-text" />
         <div className="min-w-0">
           <p className="truncate text-[15px] font-medium">{doc.name}</p>
           <p className="mt-0.5 text-[13.5px] text-muted">
@@ -182,7 +182,7 @@ function DonePanel({ doc, summarised, go }: { doc: Doc; summarised: boolean; go:
         </div>
       </div>
       <div className="grid gap-2 sm:grid-cols-3">
-        <Button variant="leaf" icon={<MessageSquareText className="size-4" />} onClick={() => go(`/app/chat?doc=${doc.id}`)}>
+        <Button variant="accent" icon={<MessageSquareText className="size-4" />} onClick={() => go(`/app/chat?doc=${doc.id}`)}>
           Ask
         </Button>
         <Button variant="glass" icon={<Layers className="size-4" />} onClick={() => go(`/app/flashcards?doc=${doc.id}`)}>

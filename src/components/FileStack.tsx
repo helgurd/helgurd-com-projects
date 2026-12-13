@@ -45,7 +45,7 @@ export function FileStack({ className }: { className?: string }) {
             id={`file-tab-${f.kind}`}
             className={cx(
               'glass absolute left-0 top-0 flex h-[196px] w-[250px] flex-col rounded-[24px] p-5 text-left transition-[transform,opacity,filter] duration-500 ease-[var(--ease-brand)]',
-              front ? 'cursor-default bg-[#173a20]/55' : 'cursor-pointer bg-[#0c1a10]/80 hover:bg-[#12261a]/90',
+              front ? 'cursor-default bg-[#3a1410]/55' : 'cursor-pointer bg-[#1a0806]/80 hover:bg-[#26100c]/90',
             )}
             style={{ transform: `translate(${p.x}px, ${p.y}px) rotate(${p.r}deg)`, zIndex: p.z }}
           >

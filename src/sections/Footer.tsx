@@ -12,8 +12,8 @@ export function Footer() {
           <div>
             <Logo withName />
             <p className="mt-4 max-w-xs text-[14.5px] leading-relaxed text-muted">{FOOTER.blurb}</p>
-            <a href="https://helgurd.com" className="mt-3 inline-flex min-h-10 items-center gap-2 text-[13.5px] text-faint transition-colors hover:text-leaf-text">
-              <span aria-hidden className="size-1.5 rounded-full bg-leaf" />
+            <a href="https://helgurd.com" className="mt-3 inline-flex min-h-10 items-center gap-2 text-[13.5px] text-faint transition-colors hover:text-accent-text">
+              <span aria-hidden className="size-1.5 rounded-full bg-accent" />
               {BRAND.project}
             </a>
           </div>
@@ -23,7 +23,7 @@ export function Footer() {
               <ul className="mt-3 grid">
                 {c.links.map((l) => (
                   <li key={l.href}>
-                    <Link href={l.href} className="inline-flex min-h-10 items-center text-[14.5px] text-soft transition-colors hover:text-leaf-text">
+                    <Link href={l.href} className="inline-flex min-h-10 items-center text-[14.5px] text-soft transition-colors hover:text-accent-text">
                       {l.label}
                     </Link>
                   </li>

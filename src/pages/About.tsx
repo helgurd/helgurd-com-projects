@@ -36,7 +36,7 @@ export function About() {
           <div className="mt-10 grid gap-5 md:grid-cols-3">
             {ABOUT.values.map((v, i) => (
               <Reveal key={v.title} delay={i * 80} className="glass h-full rounded-[26px] p-7">
-                <span className="font-mono text-[13px] text-leaf-text">0{i + 1}</span>
+                <span className="font-mono text-[13px] text-accent-text">0{i + 1}</span>
                 <h3 className="mt-6 text-[20px] font-medium tracking-[-0.02em]">{v.title}</h3>
                 <p className="mt-2.5 text-[15px] leading-relaxed text-muted">{v.body}</p>
               </Reveal>
@@ -49,7 +49,7 @@ export function About() {
               {ABOUT.contactTitle}
             </h2>
             <p className="mt-4 text-[16px] text-muted">{ABOUT.contactLede}</p>
-            <a href={`mailto:${BRAND.email}`} className="mt-6 inline-flex min-h-10 items-center text-[16px] text-leaf-text underline-offset-4 hover:underline">
+            <a href={`mailto:${BRAND.email}`} className="mt-6 inline-flex min-h-10 items-center text-[16px] text-accent-text underline-offset-4 hover:underline">
               {BRAND.email}
             </a>
           </div>

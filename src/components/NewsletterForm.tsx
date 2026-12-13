@@ -44,7 +44,7 @@ export function NewsletterForm() {
           aria-describedby={error ? 'nl-err' : undefined}
           className="field h-12 w-full sm:flex-1"
         />
-        <Button type="submit" variant="leaf" size="md" className="h-12" loading={busy}>
+        <Button type="submit" variant="accent" size="md" className="h-12" loading={busy}>
           Subscribe
         </Button>
       </div>

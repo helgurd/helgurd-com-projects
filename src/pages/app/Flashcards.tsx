@@ -14,11 +14,11 @@ import { DocPicker } from './DocPicker'
 import { NoDocs } from './NoDocs'
 import { useActiveDoc } from './useActiveDoc'
 
-const GRADES: { grade: Grade; label: string; key: string; hint: string; variant: 'danger' | 'glass' | 'tint' | 'leaf' }[] = [
+const GRADES: { grade: Grade; label: string; key: string; hint: string; variant: 'danger' | 'glass' | 'tint' | 'accent' }[] = [
   { grade: 'again', label: 'Again', key: '1', hint: 'now', variant: 'danger' },
   { grade: 'hard', label: 'Hard', key: '2', hint: '1 day', variant: 'glass' },
   { grade: 'good', label: 'Good', key: '3', hint: 'few days', variant: 'tint' },
-  { grade: 'easy', label: 'Easy', key: '4', hint: 'a week+', variant: 'leaf' },
+  { grade: 'easy', label: 'Easy', key: '4', hint: 'a week+', variant: 'accent' },
 ]
 
 /** Spaced-repetition review. Progress per card is saved, so due cards survive a reload. */
@@ -117,14 +117,14 @@ export function FlashcardsPage() {
                 className="flip relative grid h-[min(56vh,380px)] w-full cursor-pointer rounded-[32px] text-left"
               >
                 <span aria-hidden={flipped} className="flip-face glass absolute inset-0 flex flex-col rounded-[32px] p-7 sm:p-10">
-                  <span className="text-[13px] text-leaf-text">Question</span>
+                  <span className="text-[13px] text-accent-text">Question</span>
                   <span className="my-auto text-[clamp(24px,3.2vw,36px)] font-normal leading-tight tracking-[-0.035em]">{card.front}</span>
                   <span className="flex items-center gap-2 text-[13px] text-faint">
                     <RotateCw aria-hidden className="size-3.5" /> Tap or press <Kbd>Space</Kbd> to flip
                   </span>
                 </span>
-                <span aria-hidden={!flipped} className="flip-face flip-back absolute inset-0 flex flex-col rounded-[32px] border border-leaf/30 bg-gradient-to-br from-leaf-deep/70 to-panel p-7 shadow-float sm:p-10">
-                  <span className="text-[13px] text-leaf-text">Answer</span>
+                <span aria-hidden={!flipped} className="flip-face flip-back absolute inset-0 flex flex-col rounded-[32px] border border-accent/30 bg-gradient-to-br from-accent-deep/70 to-panel p-7 shadow-float sm:p-10">
+                  <span className="text-[13px] text-accent-text">Answer</span>
                   <span className="my-auto text-[clamp(22px,2.8vw,32px)] font-normal leading-snug tracking-[-0.03em]">{card.back}</span>
                   <span className="text-[13px] text-faint">{card.front}</span>
                 </span>

@@ -137,7 +137,7 @@ export function ChatPage() {
               {!busy && (
                 <div className="mb-3 flex flex-wrap gap-2">
                   {chips.map((s) => (
-                    <button key={s} type="button" onClick={() => void ask(s)} className="min-h-10 rounded-full border border-line-strong bg-white/4 px-4 text-[13.5px] text-soft transition-colors hover:border-leaf/40 hover:text-fg">
+                    <button key={s} type="button" onClick={() => void ask(s)} className="min-h-10 rounded-full border border-line-strong bg-white/4 px-4 text-[13.5px] text-soft transition-colors hover:border-accent/40 hover:text-fg">
                       {s}
                     </button>
                   ))}
@@ -162,7 +162,7 @@ export function ChatPage() {
                   aria-describedby={error ? 'ask-err' : 'ask-hint'}
                   className="max-h-40 min-h-11 flex-1 resize-none bg-transparent py-2.5 text-[15px] outline-none placeholder:text-faint"
                 />
-                <IconButton type="submit" label="Send" variant="leaf" disabled={busy}>
+                <IconButton type="submit" label="Send" variant="accent" disabled={busy}>
                   <ArrowUp className="size-5" />
                 </IconButton>
               </form>
@@ -194,7 +194,7 @@ export function ChatPage() {
           <ul className="mt-3 grid gap-3">
             {pack.keyPoints.map((k) => (
               <li key={k} className="flex gap-2.5 text-[14px] leading-snug text-soft">
-                <span aria-hidden className="round mt-1.5 size-1.5 shrink-0 rounded-full bg-leaf" />
+                <span aria-hidden className="round mt-1.5 size-1.5 shrink-0 rounded-full bg-accent" />
                 {k}
               </li>
             ))}

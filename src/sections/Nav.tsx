@@ -71,7 +71,7 @@ export function Nav({ overlay = false }: { overlay?: boolean }) {
             ))}
             <div className="mt-auto grid gap-2">
               {user ? (
-                <ButtonLink href="/app" variant="leaf" size="lg" onClick={() => setOpen(false)}>
+                <ButtonLink href="/app" variant="accent" size="lg" onClick={() => setOpen(false)}>
                   Open app
                 </ButtonLink>
               ) : (

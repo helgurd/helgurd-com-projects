@@ -7,7 +7,7 @@ export function Mark({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 24 24" fill="none" aria-hidden className={cx('size-6', className)}>
       <path d="M5 5l14 14M19 5L5 19" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-      <circle cx="12" cy="12" r="2.2" fill="var(--color-leaf)" />
+      <circle cx="12" cy="12" r="2.2" fill="var(--color-accent)" />
     </svg>
   )
 }

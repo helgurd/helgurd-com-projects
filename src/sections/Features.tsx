@@ -35,7 +35,7 @@ export function Features() {
             return (
               <li key={x.title}>
                 <Reveal delay={i * 70} className="glass flex h-full items-start gap-4 rounded-[24px] p-5">
-                  <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-leaf-soft text-leaf-text">
+                  <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent-text">
                     <Icon aria-hidden className="size-5" />
                   </span>
                   <span>

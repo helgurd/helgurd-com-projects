@@ -19,10 +19,10 @@ export function Accordion({ items, className }: { items: { q: string; a: string 
                 aria-expanded={on}
                 aria-controls={`${base}-p${i}`}
                 onClick={() => setOpen(on ? null : i)}
-                className="flex min-h-16 w-full items-center justify-between gap-6 py-5 text-left text-[17px] font-medium tracking-[-0.02em] text-fg transition-colors hover:text-leaf-text"
+                className="flex min-h-16 w-full items-center justify-between gap-6 py-5 text-left text-[17px] font-medium tracking-[-0.02em] text-fg transition-colors hover:text-accent-text"
               >
                 {it.q}
-                <Plus aria-hidden className={cx('size-5 shrink-0 text-leaf-text transition-transform duration-300', on && 'rotate-45')} />
+                <Plus aria-hidden className={cx('size-5 shrink-0 text-accent-text transition-transform duration-300', on && 'rotate-45')} />
               </button>
             </h3>
             <div id={`${base}-p${i}`} role="region" aria-labelledby={`${base}-h${i}`} hidden={!on} className="pb-6 pr-10 text-[15.5px] leading-relaxed text-muted">

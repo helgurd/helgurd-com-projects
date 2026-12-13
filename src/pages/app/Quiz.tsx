@@ -75,7 +75,7 @@ export function QuizPage() {
         {phase === 'intro' && (
           <div className="grid gap-6">
             <div className="glass rounded-[32px] p-7 sm:p-10">
-              <span className="grid size-12 place-items-center rounded-2xl bg-leaf-soft text-leaf-text">
+              <span className="grid size-12 place-items-center rounded-2xl bg-accent-soft text-accent-text">
                 <ListChecks aria-hidden className="size-6" />
               </span>
               <h2 className="mt-6 text-[clamp(26px,3vw,34px)] font-normal leading-tight tracking-[-0.04em]">{pack.title}</h2>
@@ -84,7 +84,7 @@ export function QuizPage() {
               </p>
               <div className="mt-5 flex flex-wrap gap-2">
                 <Badge>{pack.subject}</Badge>
-                {best >= 0 ? <Badge tone="leaf">Best score {Math.round(best * 100)}%</Badge> : <Badge>Not taken yet</Badge>}
+                {best >= 0 ? <Badge tone="accent">Best score {Math.round(best * 100)}%</Badge> : <Badge>Not taken yet</Badge>}
               </div>
               <Button variant="paper" size="lg" className="mt-8" iconRight={<ArrowRight className="size-4" />} onClick={start}>
                 {history.length ? 'Take it again' : 'Start quiz'}
@@ -131,13 +131,13 @@ export function QuizPage() {
                     <label
                       key={o}
                       className={cx(
-                        'flex min-h-14 cursor-pointer items-center gap-3.5 rounded-[18px] border px-4 py-3 text-[15.5px] transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-leaf',
-                        right ? 'border-leaf/60 bg-leaf-soft text-fg' : wrong ? 'border-danger/50 bg-danger-soft text-fg' : choice === n ? 'border-leaf/50 bg-white/8 text-fg' : 'border-line-strong bg-white/3 text-soft hover:border-leaf/30 hover:text-fg',
+                        'flex min-h-14 cursor-pointer items-center gap-3.5 rounded-[18px] border px-4 py-3 text-[15.5px] transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent',
+                        right ? 'border-accent/60 bg-accent-soft text-fg' : wrong ? 'border-danger/50 bg-danger-soft text-fg' : choice === n ? 'border-accent/50 bg-white/8 text-fg' : 'border-line-strong bg-white/3 text-soft hover:border-accent/30 hover:text-fg',
                         checked && 'cursor-default',
                       )}
                     >
                       <input type="radio" name={q.id} className="sr-only" checked={choice === n} disabled={checked} onChange={() => (setChoice(n), setNudge(false))} />
-                      <span className={cx('grid size-8 shrink-0 place-items-center rounded-xl border text-[13px] font-medium', choice === n || right ? 'border-leaf/60 text-leaf-text' : 'border-line-strong text-muted')}>
+                      <span className={cx('grid size-8 shrink-0 place-items-center rounded-xl border text-[13px] font-medium', choice === n || right ? 'border-accent/60 text-accent-text' : 'border-line-strong text-muted')}>
                         {right ? <Check aria-hidden className="size-4" /> : wrong ? <X aria-hidden className="size-4 text-danger" /> : LETTERS[n]}
                       </span>
                       {o}
@@ -198,7 +198,7 @@ export function QuizPage() {
                   const ok = answers[n] === qq.answer
                   return (
                     <li key={qq.id} className="panel flex items-start gap-3 rounded-[20px] p-4">
-                      {ok ? <CircleCheck aria-label="Correct" className="mt-0.5 size-5 shrink-0 text-leaf-text" /> : <CircleX aria-label="Incorrect" className="mt-0.5 size-5 shrink-0 text-danger" />}
+                      {ok ? <CircleCheck aria-label="Correct" className="mt-0.5 size-5 shrink-0 text-accent-text" /> : <CircleX aria-label="Incorrect" className="mt-0.5 size-5 shrink-0 text-danger" />}
                       <div className="text-[14.5px]">
                         <p className="text-fg">{qq.prompt}</p>
                         <p className="mt-1 text-muted">

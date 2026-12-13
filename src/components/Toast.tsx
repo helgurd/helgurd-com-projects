@@ -17,8 +17,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       {children}
       <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-5 z-[60] flex flex-col items-center gap-2 px-4">
         {items.map((t) => (
-          <div key={t.id} className="flex animate-pop items-center gap-2.5 rounded-full border border-leaf/25 bg-panel-2/95 px-5 py-3 text-[14px] shadow-float backdrop-blur">
-            <CircleCheck aria-hidden className="size-4 text-leaf-text" />
+          <div key={t.id} className="flex animate-pop items-center gap-2.5 rounded-full border border-accent/25 bg-panel-2/95 px-5 py-3 text-[14px] shadow-float backdrop-blur">
+            <CircleCheck aria-hidden className="size-4 text-accent-text" />
             {t.text}
           </div>
         ))}

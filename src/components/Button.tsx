@@ -6,7 +6,7 @@ import { cx } from '../lib/cx'
 import { Link } from '../lib/router'
 import type { LinkProps } from '../lib/router'
 
-export type Variant = 'paper' | 'leaf' | 'tint' | 'glass' | 'ghost' | 'danger'
+export type Variant = 'paper' | 'accent' | 'tint' | 'glass' | 'ghost' | 'danger'
 export type Size = 'sm' | 'md' | 'lg' | 'xl'
 export type Force = 'hover' | 'focus' | 'pressed'
 

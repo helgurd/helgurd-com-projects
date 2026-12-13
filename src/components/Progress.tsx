@@ -4,7 +4,7 @@ export function ProgressBar({ value, max = 100, label, className }: { value: num
   const pct = max ? Math.min(100, Math.max(0, (value / max) * 100)) : 0
   return (
     <div role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={max} aria-valuenow={value} className={cx('h-2 overflow-hidden rounded-full bg-white/8', className)}>
-      <div className="h-full rounded-full bg-leaf shadow-[0_0_16px_var(--color-glow)] transition-[width] duration-500 ease-out" style={{ width: `${pct}%` }} />
+      <div className="h-full rounded-full bg-accent shadow-[0_0_16px_var(--color-glow)] transition-[width] duration-500 ease-out" style={{ width: `${pct}%` }} />
     </div>
   )
 }
@@ -23,12 +23,12 @@ export function ScoreRing({ value, max, size = 132, label }: { value: number; ma
           cy={size / 2}
           r={r}
           fill="none"
-          stroke="var(--color-leaf)"
+          stroke="var(--color-accent)"
           strokeWidth="8"
           strokeLinecap="round"
           strokeDasharray={c}
           strokeDashoffset={c * (1 - pct)}
-          style={{ transition: 'stroke-dashoffset 900ms var(--ease-brand)', filter: 'drop-shadow(0 0 8px rgb(126 224 104 / 0.6))' }}
+          style={{ transition: 'stroke-dashoffset 900ms var(--ease-brand)', filter: 'drop-shadow(0 0 8px rgb(255 87 69 / 0.6))' }}
         />
       </svg>
       <div className="absolute text-center">

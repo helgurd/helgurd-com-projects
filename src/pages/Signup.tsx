@@ -54,13 +54,13 @@ export function Signup() {
       footer={
         <>
           Already have an account?{' '}
-          <Link href="/login" className="inline-flex min-h-10 items-center text-leaf-text underline underline-offset-4">
+          <Link href="/login" className="inline-flex min-h-10 items-center text-accent-text underline underline-offset-4">
             Log in
           </Link>
         </>
       }
     >
-      {plan && plan.id !== 'free' && <Badge tone="leaf" className="mb-6">{plan.name} plan, 7 days free</Badge>}
+      {plan && plan.id !== 'free' && <Badge tone="accent" className="mb-6">{plan.name} plan, 7 days free</Badge>}
       <form onSubmit={submit} noValidate className="grid gap-5">
         <Input id="su-name" label="Name" autoComplete="name" value={v.name} onChange={(e) => set('name', e.target.value)} error={errors.name} />
         <Input id="su-email" label="Email" type="email" autoComplete="email" value={v.email} onChange={(e) => set('email', e.target.value)} error={errors.email} />
