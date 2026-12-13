@@ -4,7 +4,10 @@
   loaded only when a file of that kind arrives.
 */
 
-export type Extracted = { name: string; pages: string[] } | { error: string }
+export type Extracted = { name: string; pages: string[]; pageCount?: number } | { error: string }
+
+/** Limits for a large file: stop after this many pages, keep this much text. */
+export type ReadOptions = { maxPages?: number; maxChars?: number }
 
 const ext = (name: string) => name.split('.').pop()?.toLowerCase() ?? ''
 
@@ -17,40 +20,62 @@ function chunk(text: string, size = 380) {
   return out
 }
 
-async function readPdf(file: File, name: string): Promise<Extracted> {
+/** Cut the text to a character budget, page by page. */
+function cut(pages: string[], maxChars = Infinity) {
+  if (maxChars === Infinity) return pages
+  const out: string[] = []
+  let left = maxChars
+  for (const page of pages) {
+    if (left <= 0) break
+    out.push(page.slice(0, left))
+    left -= page.length
+  }
+  return out.length ? out : ['']
+}
+
+async function readPdf(file: File, name: string, maxPages = Infinity) {
   const pdfjs = await import('pdfjs-dist')
   const { default: PdfWorker } = await import('pdfjs-dist/build/pdf.worker.min.mjs?worker')
   pdfjs.GlobalWorkerOptions.workerPort = new PdfWorker()
 
   const task = pdfjs.getDocument({ data: await file.arrayBuffer() })
   const doc = await task.promise
+  const pageCount = doc.numPages
   const pages: string[] = []
-  for (let i = 1; i <= doc.numPages; i++) {
+  for (let i = 1; i <= Math.min(pageCount, maxPages); i++) {
     const page = await doc.getPage(i)
     const content = await page.getTextContent()
     const text = content.items.map((item) => ('str' in item ? item.str : '')).join(' ')
     pages.push(text)
   }
   await task.destroy()
-  return { name, pages: pages.length ? pages : [''] }
+  return { name, pages: pages.length ? pages : [''], pageCount }
 }
 
-async function readDocx(file: File, name: string): Promise<Extracted> {
+async function readDocx(file: File, name: string) {
   const mammoth = await import('mammoth')
   const result = await mammoth.extractRawText({ arrayBuffer: await file.arrayBuffer() })
   return { name, pages: chunk(result.value) }
 }
 
-export async function extractText(file: File): Promise<Extracted> {
+export async function extractText(file: File, opts: ReadOptions = {}): Promise<Extracted> {
   const name = file.name
   const kind = ext(name)
 
   try {
     if (kind === 'txt' || kind === 'md' || kind === 'markdown' || kind === 'csv' || kind === 'rtf') {
-      return { name, pages: [await file.text()] }
+      const text = await file.text()
+      const kept = opts.maxChars ? text.slice(0, opts.maxChars) : text
+      return { name, pages: chunk(kept) }
     }
-    if (kind === 'pdf') return await readPdf(file, name)
-    if (kind === 'docx') return await readDocx(file, name)
+    if (kind === 'pdf') {
+      const read = await readPdf(file, name, opts.maxPages)
+      return { ...read, pages: cut(read.pages, opts.maxChars) }
+    }
+    if (kind === 'docx') {
+      const read = await readDocx(file, name)
+      return { ...read, pages: cut(read.pages, opts.maxChars) }
+    }
     if (kind === 'doc') {
       return { error: 'Older Word files (.doc) cannot be read in the browser. Open the file in Word, save it as .docx or PDF, and upload that.' }
     }

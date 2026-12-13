@@ -52,6 +52,7 @@ export function validateContact(b: { name?: unknown; email?: unknown; message?: 
 }
 
 export const ACCEPTED = ['pdf', 'doc', 'docx', 'png', 'jpg', 'jpeg', 'txt', 'md', 'ppt', 'pptx'] as const
+export const SMALL_BYTES = 5 * 1024 * 1024
 export const MAX_BYTES = 25 * 1024 * 1024
 
 export function fileKind(name: string): 'pdf' | 'doc' | 'png' | 'txt' | 'ppt' {

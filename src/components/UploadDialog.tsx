@@ -5,10 +5,9 @@ import { CloudUpload, FileCheck2, Layers, ListChecks, MessageSquareText } from '
 import { cx } from '../lib/cx'
 import { packOf, savePack, useLibraryActions } from '../lib/library'
 import type { Doc } from '../lib/library'
-import { extractText } from '../lib/readFile'
 import { navigate } from '../lib/router'
 import { useReducedMotion } from '../lib/useReducedMotion'
-import { packFromText } from '../shared/fromText'
+import { prepareUpload } from '../lib/uploadGuard'
 import { packForFile } from '../shared/packs'
 import { ACCEPTED, fileKind, validateUpload } from '../shared/validate'
 import { Button } from './Button'
@@ -24,7 +23,11 @@ const SAMPLES = [
 
 const STEPS = ['Reading pages', 'Finding the key ideas', 'Writing flashcards and a quiz']
 
-type State = { phase: 'idle' } | { phase: 'working'; name: string; step: number } | { phase: 'error'; message: string } | { phase: 'done'; doc: Doc }
+type State =
+  | { phase: 'idle' }
+  | { phase: 'working'; name: string; step: number }
+  | { phase: 'error'; message: string }
+  | { phase: 'done'; doc: Doc; summarised: boolean }
 
 /**
  * Upload a file (or a sample). The file is read in the browser, a study pack
@@ -49,15 +52,11 @@ export function UploadDialog({ open, onClose }: { open: boolean; onClose: () => 
     const tick = reduce ? 80 : 550
 
     const job = (async () => {
-      const read = await extractText(file)
-      if ('error' in read) return { ok: false as const, error: read.error }
-      const pack = packFromText({ name: file.name, pages: read.pages })
-      if (!pack) {
-        return { ok: false as const, error: 'We found too little text in that file to build cards from. Try a PDF, Word or text file with real text in it, not a scan or a photo.' }
-      }
-      savePack(pack)
-      const doc: Doc = { id: crypto.randomUUID(), name: file.name, kind: fileKind(file.name), size: file.size, packId: pack.id, addedAt: new Date().toISOString() }
-      return { ok: true as const, doc }
+      const res = await prepareUpload(file)
+      if (!res.ok) return res
+      savePack(res.pack)
+      const doc: Doc = { id: crypto.randomUUID(), name: file.name, kind: fileKind(file.name), size: file.size, packId: res.pack.id, addedAt: new Date().toISOString() }
+      return { ...res, doc }
     })()
 
     for (let i = 1; i < STEPS.length; i++) {
@@ -68,7 +67,7 @@ export function UploadDialog({ open, onClose }: { open: boolean; onClose: () => 
     await new Promise((r) => setTimeout(r, tick))
     if (!res.ok) return setState({ phase: 'error', message: res.error })
     add(res.doc)
-    setState({ phase: 'done', doc: res.doc })
+    setState({ phase: 'done', doc: res.doc, summarised: res.summarised })
   }
 
   /** The two examples use the packs that ship with the app. */
@@ -76,7 +75,7 @@ export function UploadDialog({ open, onClose }: { open: boolean; onClose: () => 
     const pack = packForFile(name)
     const doc: Doc = { id: crypto.randomUUID(), name, kind: fileKind(name), size, packId: pack.id, addedAt: new Date().toISOString() }
     add(doc)
-    setState({ phase: 'done', doc })
+    setState({ phase: 'done', doc, summarised: false })
   }
 
   function onDrop(e: DragEvent) {
@@ -92,7 +91,7 @@ export function UploadDialog({ open, onClose }: { open: boolean; onClose: () => 
   }
 
   return (
-    <Modal open={open} onClose={onClose} title={state.phase === 'done' ? 'Your study pack is ready' : 'Upload a file'} description={state.phase === 'done' ? undefined : 'PDF, Word, PowerPoint, images or text, up to 25 MB.'}>
+    <Modal open={open} onClose={onClose} title={state.phase === 'done' ? 'Your study pack is ready' : 'Upload a file'} description={state.phase === 'done' ? undefined : 'PDF, Word, PowerPoint, images or text. Small files up to 5 MB go in as they are. Larger files up to 25 MB are summarised first.'}>
       {state.phase === 'working' ? (
         <div className="grid gap-5" aria-live="polite">
           <div className="flex items-center gap-3">
@@ -110,7 +109,7 @@ export function UploadDialog({ open, onClose }: { open: boolean; onClose: () => 
           </ul>
         </div>
       ) : state.phase === 'done' ? (
-        <DonePanel doc={state.doc} go={go} />
+        <DonePanel doc={state.doc} summarised={state.summarised} go={go} />
       ) : (
         <div className="grid gap-4">
           <label
@@ -142,7 +141,10 @@ export function UploadDialog({ open, onClose }: { open: boolean; onClose: () => 
               }}
             />
           </label>
-          {state.phase === 'error' && <Notice tone="error">{state.message}</Notice>}
+                      <p className="px-1 text-[13px] text-faint">
+              Big file? We read its first pages, make a summary, and keep only that. The full file never leaves your device.
+            </p>
+            {state.phase === 'error' && <Notice tone="error">{state.message}</Notice>}
           <div>
             <p className="mb-2.5 text-[13px] text-faint">No file handy? Try a sample:</p>
             <div className="grid gap-2 sm:grid-cols-2">
@@ -165,10 +167,11 @@ export function UploadDialog({ open, onClose }: { open: boolean; onClose: () => 
   )
 }
 
-function DonePanel({ doc, go }: { doc: Doc; go: (p: string) => void }) {
+function DonePanel({ doc, summarised, go }: { doc: Doc; summarised: boolean; go: (p: string) => void }) {
   const pack = packOf(doc)
   return (
     <div className="grid gap-5">
+      {summarised && <Notice tone="info">This file is large, so Helgurd read the first pages and saved a summary. The full file stayed on your device.</Notice>}
       <div className="flex items-start gap-3 rounded-2xl border border-leaf/25 bg-leaf-soft p-4">
         <FileCheck2 aria-hidden className="mt-0.5 size-5 shrink-0 text-leaf-text" />
         <div className="min-w-0">
