@@ -29,10 +29,28 @@ const SEED_ATTEMPTS: Attempt[] = [
   { docId: 'seed-calc', score: 3, total: 5, at: '2026-11-06T19:00:00.000Z' },
 ]
 
-const KEYS = { docs: 'docs', cards: 'cards', attempts: 'attempts', chats: 'chats', user: 'user', days: 'days' }
+const KEYS = { docs: 'docs', cards: 'cards', attempts: 'attempts', chats: 'chats', user: 'user', days: 'days', packs: 'packs' }
 
+/*
+  Packs built from the student's own files live beside the library, keyed by
+  the pack id on the document, so a reload keeps them.
+*/
 export function packOf(doc: Doc): Pack {
-  return PACK_BY_ID[doc.packId] ?? PACK_BY_ID['cell-division']
+  const packs = readStore<Record<string, Pack>>(KEYS.packs, {})
+  return packs[doc.packId] ?? PACK_BY_ID[doc.packId] ?? PACK_BY_ID['cell-division']
+}
+
+export function savePack(pack: Pack) {
+  const packs = readStore<Record<string, Pack>>(KEYS.packs, {})
+  writeStore(KEYS.packs, { ...packs, [pack.id]: pack })
+}
+
+function dropPack(packId: string) {
+  const packs = readStore<Record<string, Pack>>(KEYS.packs, {})
+  if (!(packId in packs)) return
+  const { [packId]: _drop, ...rest } = packs
+  void _drop
+  writeStore(KEYS.packs, rest)
 }
 
 /** "BIO 201 Cell division.pdf" → "BIO 201 Cell division" */
@@ -108,6 +126,7 @@ export function useLibraryActions() {
   const add = useCallback((doc: Doc) => setDocs((d) => [doc, ...d.filter((x) => x.id !== doc.id)]), [setDocs])
   const remove = useCallback(
     (id: string) => {
+      const gone = readStore<Doc[]>(KEYS.docs, SEED_DOCS).find((d) => d.id === id)
       setDocs((d) => d.filter((x) => x.id !== id))
       setChats((c) => {
         const { [id]: _drop, ...rest } = c
@@ -116,6 +135,7 @@ export function useLibraryActions() {
       })
       setStates((s) => Object.fromEntries(Object.entries(s).filter(([k]) => !k.startsWith(id + ':'))))
       setAttempts((a) => a.filter((x) => x.docId !== id))
+      if (gone) dropPack(gone.packId)
     },
     [setDocs, setChats, setStates, setAttempts],
   )

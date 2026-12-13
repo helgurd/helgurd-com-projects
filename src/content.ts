@@ -11,14 +11,19 @@ export const BRAND = {
   email: 'hello@helgurd.com',
 }
 
+// The app can live in a subfolder (GitHub Pages), so every image path starts
+// with the build's base URL.
+const base = import.meta.env.BASE_URL.replace(/\/$/, '')
+const asset = (path: string) => `${base}${path}`
+
 export const IMAGES = {
-  hero: '/images/hero.webp',
-  upload: '/images/feature-upload.webp',
-  cards: '/images/feature-cards.webp',
-  quiz: '/images/feature-quiz.webp',
-  about: '/images/about.webp',
-  cta: '/images/cta.webp',
-  mascot: '/images/mascot.webp',
+  hero: asset('/images/hero.webp'),
+  upload: asset('/images/feature-upload.webp'),
+  cards: asset('/images/feature-cards.webp'),
+  quiz: asset('/images/feature-quiz.webp'),
+  about: asset('/images/about.webp'),
+  cta: asset('/images/cta.webp'),
+  mascot: asset('/images/mascot.webp'),
 }
 
 export const NAV = [

@@ -7,10 +7,10 @@ import { ButtonLink, IconButton } from '../../components/Button'
 import { ChatBubble } from '../../components/ChatBubble'
 import { FileIcon } from '../../components/FileIcon'
 import { TypingDots } from '../../components/TypingDots'
-import { postJson } from '../../lib/api'
 import { docTitle, markStudied, packOf, useChats } from '../../lib/library'
 import type { ChatMessage } from '../../lib/library'
 import { useReducedMotion } from '../../lib/useReducedMotion'
+import { answer } from '../../shared/packs'
 import { validateQuestion } from '../../shared/validate'
 import { AppHeader } from './AppHeader'
 import { DocPicker } from './DocPicker'
@@ -22,8 +22,8 @@ type Reply = { text: string; cite: string | null; suggestions: string[] }
 const uid = () => Math.random().toString(36).slice(2, 10)
 
 /**
- * The scripted tutor. Questions go to POST /api/chat, which answers from the
- * document's study pack; the reply is revealed word by word like a stream.
+ * The tutor. It answers from the document's own study pack, in the browser, and
+ * the reply is revealed word by word like a stream.
  */
 export function ChatPage() {
   const [doc, docs, pick] = useActiveDoc()
@@ -64,15 +64,10 @@ export function ChatPage() {
     else append({ id: uid(), from: 'you', text: text.trim() })
     setDraft('')
     setPending(true)
-    const res = await postJson<{ reply: Reply }>('/api/chat', { packId: doc.packId, message: text })
+    const reply: Reply = answer(pack, text)
     await new Promise((r) => setTimeout(r, reduce ? 0 : 500))
     setPending(false)
-    if (!res.ok) {
-      append({ id: uid(), from: 'helgurd', text: res.error, error: true, cite: text })
-      return
-    }
     markStudied()
-    const reply = res.data.reply
     const id = uid()
     if (reduce) {
       append({ id, from: 'helgurd', text: reply.text, cite: reply.cite })
@@ -177,7 +172,7 @@ export function ChatPage() {
                 </p>
               ) : (
                 <p id="ask-hint" className="mt-2 text-[12.5px] text-faint">
-                  Enter to send, Shift and Enter for a new line. This demo answers from a script, no model is called.
+                  Enter to send, Shift and Enter for a new line. Answers come from the text of your file, with no model.
                 </p>
               )}
             </div>

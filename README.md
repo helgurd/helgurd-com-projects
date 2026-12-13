@@ -2,8 +2,12 @@
 
 A helgurd.com project. A dark, neon-green landing page for an AI study assistant, plus a working demo
 app: a library of uploaded files, a tutor chat that cites page numbers,
-spaced-repetition flashcards and practice quizzes. No model is called; answers
-come from hand-written study packs, so it runs offline and costs nothing.
+spaced-repetition flashcards and practice quizzes.
+
+The upload reads the file you choose — PDF, Word (.docx) or plain text — inside the browser, then builds
+the summary, flashcards, quiz and tutor answers from that file's own sentences (see
+`src/shared/fromText.ts`). No model and no server are used, so it costs nothing and your file never leaves
+the page. Photos, old .doc files and PowerPoint files are refused with a clear message.
 
 Project page: <https://helgurd.github.io/helgurd-com-projects/> (served from `docs/`)
 Working app: <https://helgurd.github.io/helgurd-com-projects/app/> — the same app as plain files, so it runs
@@ -35,7 +39,8 @@ bun run build
 ## Where things live
 
 - Copy, plans, FAQ and image paths: `src/content.ts`. Every photo and render goes through `IMAGES`, so swap in your own files in `public/images/` from one place.
-- Study packs (summaries, flashcards, quiz questions, tutor answers): `src/shared/packs.ts`. `packForFile` picks a pack for an upload; `answer` is the scripted tutor.
+- Reading the file: `src/lib/readFile.ts` (PDF through pdf.js, Word through mammoth, text directly).
+- Study packs (summaries, flashcards, quiz questions, tutor answers): `src/shared/fromText.ts` builds them from the text. The packs that ship with the app and the two examples in the upload dialog live in `src/shared/packs.ts`, with `answer` as the tutor.
 - Form rules shared by the page and the Worker: `src/shared/validate.ts`.
 - Tokens (colours, radii, shadows, motion): `src/styles.css`. Components: `src/components/`. Sections of the landing page: `src/sections/`. Pages: `src/pages/` (app screens in `src/pages/app/`).
 - App state (library, card progress, quiz history, chats, user, streak days): `src/lib/library.ts`, saved in localStorage under `helgurd:`. The account menu in the app has "Reset demo data".

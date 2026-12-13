@@ -2,13 +2,15 @@ import { useEffect, useRef, useState } from 'react'
 import type { DragEvent } from 'react'
 import { CloudUpload, FileCheck2, Layers, ListChecks, MessageSquareText } from 'lucide-react'
 
-import { postJson } from '../lib/api'
 import { cx } from '../lib/cx'
-import { packOf, useLibraryActions } from '../lib/library'
+import { packOf, savePack, useLibraryActions } from '../lib/library'
 import type { Doc } from '../lib/library'
+import { extractText } from '../lib/readFile'
 import { navigate } from '../lib/router'
 import { useReducedMotion } from '../lib/useReducedMotion'
-import { ACCEPTED, validateUpload } from '../shared/validate'
+import { packFromText } from '../shared/fromText'
+import { packForFile } from '../shared/packs'
+import { ACCEPTED, fileKind, validateUpload } from '../shared/validate'
 import { Button } from './Button'
 import { FileIcon } from './FileIcon'
 import { Modal } from './Modal'
@@ -25,9 +27,9 @@ const STEPS = ['Reading pages', 'Finding the key ideas', 'Writing flashcards and
 type State = { phase: 'idle' } | { phase: 'working'; name: string; step: number } | { phase: 'error'; message: string } | { phase: 'done'; doc: Doc }
 
 /**
- * Upload a file (or a sample). The Worker validates the name and size and
- * returns a study pack; the document then joins the library in localStorage.
- * Nothing is sent but the file's name and size.
+ * Upload a file (or a sample). The file is read in the browser, a study pack
+ * is built from its own text and saved with the document in localStorage.
+ * Nothing is sent anywhere.
  */
 export function UploadDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
   const [state, setState] = useState<State>({ phase: 'idle' })
@@ -40,28 +42,48 @@ export function UploadDialog({ open, onClose }: { open: boolean; onClose: () => 
     if (open) setState({ phase: 'idle' })
   }, [open])
 
-  async function start(name: string, size: number) {
-    const local = validateUpload({ name, size })
+  async function upload(file: File) {
+    const local = validateUpload({ name: file.name, size: file.size })
     if (local) return setState({ phase: 'error', message: local })
-    setState({ phase: 'working', name, step: 0 })
-    const tick = reduce ? 80 : 650
-    const request = postJson<{ document: Doc }>('/api/upload', { name, size })
+    setState({ phase: 'working', name: file.name, step: 0 })
+    const tick = reduce ? 80 : 550
+
+    const job = (async () => {
+      const read = await extractText(file)
+      if ('error' in read) return { ok: false as const, error: read.error }
+      const pack = packFromText({ name: file.name, pages: read.pages })
+      if (!pack) {
+        return { ok: false as const, error: 'We found too little text in that file to build cards from. Try a PDF, Word or text file with real text in it, not a scan or a photo.' }
+      }
+      savePack(pack)
+      const doc: Doc = { id: crypto.randomUUID(), name: file.name, kind: fileKind(file.name), size: file.size, packId: pack.id, addedAt: new Date().toISOString() }
+      return { ok: true as const, doc }
+    })()
+
     for (let i = 1; i < STEPS.length; i++) {
       await new Promise((r) => setTimeout(r, tick))
       setState((s) => (s.phase === 'working' ? { ...s, step: i } : s))
     }
-    const res = await request
+    const res = await job
     await new Promise((r) => setTimeout(r, tick))
     if (!res.ok) return setState({ phase: 'error', message: res.error })
-    add(res.data.document)
-    setState({ phase: 'done', doc: res.data.document })
+    add(res.doc)
+    setState({ phase: 'done', doc: res.doc })
+  }
+
+  /** The two examples use the packs that ship with the app. */
+  function sample(name: string, size: number) {
+    const pack = packForFile(name)
+    const doc: Doc = { id: crypto.randomUUID(), name, kind: fileKind(name), size, packId: pack.id, addedAt: new Date().toISOString() }
+    add(doc)
+    setState({ phase: 'done', doc })
   }
 
   function onDrop(e: DragEvent) {
     e.preventDefault()
     setDrag(false)
     const f = e.dataTransfer.files?.[0]
-    if (f) void start(f.name, f.size)
+    if (f) void upload(f)
   }
 
   const go = (path: string) => {
@@ -107,7 +129,7 @@ export function UploadDialog({ open, onClose }: { open: boolean; onClose: () => 
               <CloudUpload aria-hidden className="size-6" />
             </span>
             <span className="text-[16px] font-medium">Drop a file here, or choose one</span>
-            <span className="text-[13.5px] text-muted">Only the file name and size leave your browser in this demo.</span>
+            <span className="text-[13.5px] text-muted">Your file is read in this browser. Nothing is uploaded.</span>
             <input
               ref={input}
               type="file"
@@ -115,7 +137,7 @@ export function UploadDialog({ open, onClose }: { open: boolean; onClose: () => 
               accept={ACCEPTED.map((e) => '.' + e).join(',')}
               onChange={(e) => {
                 const f = e.target.files?.[0]
-                if (f) void start(f.name, f.size)
+                if (f) void upload(f)
                 e.target.value = ''
               }}
             />
@@ -128,7 +150,7 @@ export function UploadDialog({ open, onClose }: { open: boolean; onClose: () => 
                 <button
                   key={s.name}
                   type="button"
-                  onClick={() => void start(s.name, s.size)}
+                  onClick={() => sample(s.name, s.size)}
                   className="flex min-h-12 items-center gap-2.5 rounded-2xl border border-line bg-white/4 px-3 py-2 text-left text-[13.5px] text-soft transition-colors hover:border-leaf/40 hover:text-fg"
                 >
                   <FileIcon kind={s.name.endsWith('.pdf') ? 'pdf' : 'ppt'} size="sm" />
